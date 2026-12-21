@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fichas de Sessão — Demonstração | Letiery Viana Psicologia</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+:root{--roxo:#5b4b8a;--roxo-escuro:#463a6e;--roxo-claro:#efeaf7;--fundo:#f7f5fb;--texto:#2e2a3a;--suave:#6f6a80;--borda:#ddd5ee;--amarelo:#fff4d6;--amarelo-borda:#e6c65c;--verde:#1e7d4f;--vermelho:#b3261e;--laranja:#b85c00;--laranja-fundo:#fff1e0}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--fundo);color:var(--texto);line-height:1.55}
+.aviso{background:var(--amarelo);border-bottom:2px solid var(--amarelo-borda);text-align:center;padding:.7rem 1rem;font-size:.9rem;font-weight:600}
+button{font-family:inherit;cursor:pointer}
+input,textarea,select{font-family:inherit}
+#login{min-height:calc(100vh - 44px);display:flex;align-items:center;justify-content:center;padding:1.2rem;background:linear-gradient(160deg,var(--roxo-claro),var(--fundo))}
+.login-card{background:#fff;border:1px solid var(--borda);border-radius:20px;padding:2rem 1.6rem;max-width:420px;width:100%;box-shadow:0 12px 40px rgba(91,75,138,.15);text-align:center}
+.login-card .cadeado{font-size:2.4rem}
+.login-card h1{color:var(--roxo);font-size:1.35rem;margin:.4rem 0 .2rem}
+.login-card p{color:var(--suave);font-size:.92rem;margin-bottom:1.3rem}
+.perfis{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.5rem;margin-bottom:1.1rem}
+.perfil{border:2px solid var(--borda);background:#fff;border-radius:12px;padding:.7rem .3rem;font-size:.85rem;font-weight:700;color:var(--suave)}
+.perfil small{display:block;font-weight:400;font-size:.72rem;margin-top:.15rem}
+.perfil.ativo{border-color:var(--roxo);color:var(--roxo);background:var(--roxo-claro)}
+#pin{width:100%;text-align:center;font-size:1.6rem;letter-spacing:.6rem;padding:.7rem;border:1px solid var(--borda);border-radius:12px;margin-bottom:.6rem}
+#pin-erro{color:var(--vermelho);font-size:.88rem;min-height:1.3rem;font-weight:600}
+.entrar{width:100%;background:var(--roxo);color:#fff;border:none;border-radius:12px;padding:.95rem;font-size:1.05rem;font-weight:700}
+.login-dica{margin-top:1rem;font-size:.82rem;color:var(--suave);background:var(--roxo-claro);border-radius:10px;padding:.6rem}
+#app{display:none}
+header{background:var(--roxo);color:#fff;padding:1rem 1.2rem;display:flex;justify-content:space-between;align-items:center;gap:.8rem;flex-wrap:wrap}
+header h1{font-size:1.2rem}header p{opacity:.85;font-size:.85rem}
+.sessao-info{display:flex;align-items:center;gap:.6rem;font-size:.85rem}
+.badge-perfil{background:rgba(255,255,255,.2);border-radius:999px;padding:.25rem .8rem;font-weight:700}
+.sair{background:#fff;color:var(--roxo);border:none;border-radius:999px;padding:.4rem 1rem;font-weight:700}
+nav.abas{display:flex;flex-wrap:wrap;gap:.5rem;max-width:880px;margin:1rem auto 0;padding:0 1.2rem}
+.aba{flex:1;border:1px solid var(--borda);background:#fff;border-radius:12px;padding:.7rem;font-weight:700;color:var(--suave)}
+.aba.ativa{background:var(--roxo);color:#fff;border-color:var(--roxo)}
+main{max-width:880px;margin:0 auto;padding:1.2rem}
+.tela{display:none}.tela.ativa{display:block}
+h2{font-size:1.05rem;margin:1.1rem 0 .7rem;color:var(--roxo)}
+.tag{background:var(--roxo-claro);color:var(--roxo);font-size:.75rem;font-weight:700;border-radius:999px;padding:.15rem .6rem;white-space:nowrap}
+.alerta-ficha{display:inline-block;background:var(--laranja-fundo);color:var(--laranja);border:1px solid #f0c48a;font-size:.75rem;font-weight:800;border-radius:999px;padding:.15rem .6rem;white-space:nowrap}
+.card{background:#fff;border:1px solid var(--borda);border-radius:14px;padding:1rem 1.1rem;margin-bottom:.7rem}
+.atendimento{display:flex;align-items:center;gap:1rem;cursor:pointer}
+.atendimento:hover{border-color:var(--roxo)}
+.atendimento .hora{font-size:1.25rem;font-weight:800;color:var(--roxo);min-width:64px;text-align:center}
+.atendimento .hora small{display:block;font-size:.7rem;color:var(--suave);font-weight:600}
+.atendimento .info{flex:1}
+.meta{color:var(--suave);font-size:.88rem}
+.status{font-size:.75rem;font-weight:700;border-radius:999px;padding:.2rem .65rem;white-space:nowrap}
+.status.agendado{background:var(--roxo-claro);color:var(--roxo)}
+.status.registrado{background:#e2f3e9;color:var(--verde)}
+.btn-agendar{display:block;width:100%;background:var(--verde);color:#fff;border:none;border-radius:12px;padding:.9rem;font-weight:800;font-size:1rem;margin:.4rem 0 1rem}
+.cal-topo{display:flex;justify-content:space-between;align-items:center;margin-bottom:.7rem}
+.cal-topo strong{color:var(--roxo);text-transform:capitalize}
+.cal-nav{background:#fff;border:1px solid var(--borda);border-radius:10px;width:40px;height:40px;font-size:1.1rem;color:var(--roxo);font-weight:700}
+.cal-grade{display:grid;grid-template-columns:repeat(7,1fr);gap:.35rem}
+.cal-cab{text-align:center;font-size:.75rem;font-weight:700;color:var(--suave);padding:.3rem 0}
+.cal-dia{background:#fff;border:1px solid var(--borda);border-radius:10px;min-height:56px;padding:.35rem;font-size:.9rem;text-align:left;color:var(--texto)}
+.cal-dia.fora{opacity:.35}
+.cal-dia.hoje{border-color:var(--roxo);border-width:2px;font-weight:800;color:var(--roxo)}
+.cal-dia.selecionado{background:var(--roxo);color:#fff}
+.cal-dia .pontos{display:flex;gap:3px;margin-top:.3rem;flex-wrap:wrap}
+.cal-dia .ponto{width:7px;height:7px;border-radius:50%;background:var(--roxo)}
+.cal-dia .ponto.pendente{background:var(--laranja)}
+.cal-dia.selecionado .ponto{background:#fff}
+.cal-dia .qtd{font-size:.68rem;color:var(--suave);display:block}
+.cal-dia.selecionado .qtd{color:#fff}
+.busca{display:flex;gap:.6rem;margin-bottom:1rem}
+.busca input{flex:1;padding:.8rem 1rem;border:1px solid var(--borda);border-radius:12px;font-size:1rem;background:#fff}
+.busca button{background:var(--roxo);color:#fff;border:none;border-radius:12px;padding:0 1.2rem;font-weight:700}
+.paciente{cursor:pointer}.paciente:hover{border-color:var(--roxo)}
+.paciente .topo{display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap}
+.vazio{display:none;text-align:center;color:var(--suave);padding:1.6rem}
+.painel{display:none;background:#fff;border:1px solid var(--borda);border-radius:16px;padding:1.3rem;margin-top:1rem}
+.painel.aberto{display:block}
+.painel h3{color:var(--roxo);margin-bottom:.2rem}
+.painel .sub{color:var(--suave);font-size:.9rem;margin-bottom:1rem}
+.bloco{border:1px solid var(--borda);border-radius:14px;padding:1rem;margin-bottom:1rem;background:#fcfbfe}
+.bloco h4{color:var(--roxo);margin-bottom:.6rem}
+.bloco.pendente{border-color:#f0c48a;background:var(--laranja-fundo)}
+.dado{display:flex;justify-content:space-between;gap:1rem;padding:.35rem 0;border-bottom:1px dashed var(--borda);font-size:.94rem}
+.dado:last-child{border-bottom:none}
+.dado span{color:var(--suave)}
+.sessao-hist{border-left:3px solid var(--roxo-claro);padding:.4rem 0 .4rem 1rem;margin-bottom:1.1rem}
+.sessao-hist .data{font-weight:700;font-size:.92rem}
+.sessao-hist .tema{color:var(--roxo);font-weight:600}
+.sessao-hist p{font-size:.94rem;color:#45405a;margin-top:.25rem}
+.sessao-hist .prox{font-size:.86rem;color:var(--suave)}
+.bloqueado{background:var(--amarelo);border:1px solid var(--amarelo-borda);border-radius:12px;padding:.9rem 1rem;font-size:.92rem;margin:.8rem 0}
+.campo{margin-bottom:.9rem}
+.campo label{display:block;font-size:.85rem;font-weight:700;margin-bottom:.3rem}
+.campo input,.campo textarea,.campo select{width:100%;padding:.7rem .9rem;border:1px solid var(--borda);border-radius:10px;font-size:.98rem;background:#fff}
+.campo textarea{resize:vertical}
+.campo .ajuda{font-size:.82rem;color:var(--suave);margin-top:.3rem}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.opcoes{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-bottom:1rem}
+.opcao{border:2px solid var(--borda);border-radius:12px;padding:.85rem;background:#fff;text-align:left;font-weight:700;color:var(--suave)}
+.opcao small{display:block;font-weight:400;font-size:.8rem;margin-top:.25rem}
+.opcao.ativa{border-color:var(--roxo);color:var(--roxo);background:var(--roxo-claro)}
+@media(max-width:560px){.duas,.opcoes{grid-template-columns:1fr}.perfis{grid-template-columns:1fr}}
+#rascunho{font-size:.82rem;color:var(--suave);min-height:1.2rem;margin-bottom:.5rem}
+.salvar{background:var(--roxo);color:#fff;border:none;border-radius:12px;padding:.85rem 1.6rem;font-weight:700;font-size:1rem;width:100%}
+.salvar:disabled{background:#b9b0d4;cursor:not-allowed}
+.salvar.secundario{background:#fff;color:var(--roxo);border:2px solid var(--roxo);margin-top:.6rem}
+.voltar{background:none;border:none;color:var(--roxo);font-weight:700;font-size:.95rem;padding:0;margin-bottom:.6rem}
+.lgpd{background:var(--roxo-claro);border-radius:14px;padding:1rem 1.1rem;font-size:.9rem;margin-top:1.4rem}
+.lgpd strong{color:var(--roxo)}
+footer{text-align:center;color:var(--suave);font-size:.82rem;padding:1.4rem 1rem 2.4rem}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:.5rem;margin:.6rem 0 1rem}
+.slot{border-radius:12px;padding:.65rem;border:1px solid var(--borda);text-align:left;font-weight:700;background:#e2f3e9;color:var(--verde)}
+.slot small{display:block;font-weight:600;font-size:.75rem}
+.slot.ocupado{background:var(--roxo-claro);color:var(--roxo);cursor:pointer}
+.slot:disabled{cursor:default;opacity:.85}
+.dia-config{display:grid;grid-template-columns:86px 1fr auto auto;gap:.5rem;align-items:center;padding:.55rem 0;border-bottom:1px dashed var(--borda)}
+.dia-config input[type=time]{padding:.45rem;border:1px solid var(--borda);border-radius:8px}
+.link-demo{word-break:break-all;background:var(--amarelo);border:1px dashed var(--amarelo-borda);border-radius:10px;padding:.6rem .8rem;font-size:.9rem;margin:.5rem 0}
+#toast{display:none;position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--roxo-escuro);color:#fff;border-radius:12px;padding:.85rem 1.3rem;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:92vw;text-align:center;z-index:50}
+</style>
+</head>
+<body>
+<div class="aviso">⚠️ DEMONSTRAÇÃO — todos os pacientes e registros são fictícios. Nenhum dado real é coletado ou salvo.</div>
+
+<section id="login">
+  <div class="login-card">
+    <div class="cadeado">🔐</div>
+    <h1>Fichas de Sessão</h1>
+    <p>Letiery Viana · Psicologia<br>Acesso restrito — identifique-se para entrar.</p>
+    <div class="perfis" role="radiogroup" aria-label="Perfil de acesso">
+      <button class="perfil ativo" data-perfil="profissional" onclick="escolherPerfil(this)">👩‍⚕️ Profissional<small>acesso completo</small></button>
+      <button class="perfil" data-perfil="recepcao" onclick="escolherPerfil(this)">🗓️ Recepção<small>só agenda</small></button>
+      <button class="perfil" data-perfil="auditoria" onclick="escolherPerfil(this)">👁️ Auditoria<small>só leitura</small></button>
+    </div>
+    <input id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="PIN" aria-label="PIN de acesso" onkeydown="if(event.key==='Enter')entrar()">
+    <div id="pin-erro"></div>
+    <button class="entrar" onclick="entrar()">Entrar</button>
+    <div class="login-dica">Demonstração: PIN <strong>1234</strong> para qualquer perfil.<br>Na versão real, cada pessoa tem sua senha e o acesso fica registrado.</div>
+  </div>
+</section>
+
+<div id="app">
+  <header>
+    <div><h1>🗂️ Fichas de Sessão</h1><p>Letiery Viana · Psicologia</p></div>
+    <div class="sessao-info">
+      <span class="badge-perfil" id="badge-perfil">Profissional</span>
+      <button class="sair" onclick="sair()">Sair 🔒</button>
+    </div>
+  </header>
+
+  <nav class="abas">
+    <button class="aba ativa" data-tela="hoje" onclick="mostrarTela('hoje',this)">📋 Hoje</button>
+    <button class="aba" data-tela="calendario" onclick="mostrarTela('calendario',this)">🗓️ Calendário</button>
+    <button class="aba" data-tela="pacientes" onclick="mostrarTela('pacientes',this)">👥 Pacientes</button>
+    <button class="aba" data-tela="config" onclick="mostrarTela('config',this)">⚙️ Config</button>
+  </nav>
+
+  <main>
+    <section class="tela ativa" id="tela-hoje">
+      <h2 id="titulo-hoje">Atendimentos de hoje</h2>
+      <p style="color:var(--suave);font-size:.92rem;margin-bottom:.9rem">Toque em um atendimento para registrar a sessão. ⚠️ <strong>Ficha pendente</strong> = paciente agendado só com o nome; dá para atender e registrar, e completar a ficha depois.</p>
+      <button class="btn-agendar" onclick="abrirAgendar()">➕ Agendar paciente</button>
+      <div id="lista-hoje"></div>
+      <h2>Horários de hoje — livre × ocupado</h2>
+      <p class="meta">Toque num horário <strong>livre</strong> para agendar nele.</p>
+      <div class="grade" id="grade-hoje"></div>
+    </section>
+
+    <section class="tela" id="tela-calendario">
+      <h2>Calendário de atendimentos</h2>
+      <button class="btn-agendar" onclick="abrirAgendar()">➕ Agendar paciente</button>
+      <div class="cal-topo">
+        <button class="cal-nav" onclick="mudarMes(-1)" aria-label="Mês anterior">‹</button>
+        <strong id="cal-titulo"></strong>
+        <button class="cal-nav" onclick="mudarMes(1)" aria-label="Próximo mês">›</button>
+      </div>
+      <div class="cal-grade" id="cal-grade"></div>
+      <p class="meta" style="margin-top:.5rem">● atendimento &nbsp; <span style="color:var(--laranja)">●</span> ficha pendente</p>
+      <h2 id="cal-dia-titulo">Selecione um dia</h2>
+      <div id="cal-dia-lista"></div>
+      <h2>Horários do dia — livre × ocupado</h2>
+      <p class="meta">Conforme os dias/horários configurados. Toque num horário <strong>livre</strong> para agendar nele.</p>
+      <div class="grade" id="grade-dia"></div>
+    </section>
+
+    <section class="tela" id="tela-pacientes">
+      <h2>Pacientes (fictícios)</h2>
+      <button class="btn-agendar" onclick="abrirAgendar()">➕ Agendar paciente</button>
+      <div class="busca">
+        <input id="busca" type="search" placeholder="Buscar paciente fictício pelo nome…" aria-label="Buscar paciente">
+        <button onclick="filtrar()">Buscar</button>
+      </div>
+      <div id="lista-pacientes"></div>
+      <div class="vazio" id="vazio">Nenhum paciente fictício encontrado com esse nome.</div>
+    </section>
+
+    <section class="tela" id="tela-config">
+      <h2>⚙️ Configurações de atendimento</h2>
+      <p style="color:var(--suave);font-size:.92rem;margin-bottom:.9rem">Dias e faixas de horário em que você atende. A grade de horários livres segue esta configuração. Só o perfil <strong>Profissional</strong> altera.</p>
+      <div class="card" id="config-corpo"></div>
+    </section>
+
+    <section class="painel" id="agendar"></section>
+    <section class="painel" id="ficha"></section>
+
+    <div class="lgpd">
+      <strong>🔒 Privacidade e LGPD (como seria na versão real):</strong>
+      login individual com registro de acesso; recepção agenda e vê só nome/dia/horário, nunca queixa inicial nem evolução clínica; auditoria só lê, não altera. As fichas ficam na <strong>sua</strong> conta, com backup — quem monta o sistema não tem acesso ao conteúdo clínico. <br><strong>Atendimento online:</strong> na versão real, o link da reunião é criado na <strong>sua</strong> conta (ex.: Google Meet pela sua agenda Google, conectada por você) e enviado ao paciente — nada é criado em conta de terceiros. Nesta demo o link é fictício, marcado DEMO. Esta demonstração não coleta nem salva nada: é um protótipo com dados inventados.
+    </div>
+  </main>
+  <footer>Protótipo de demonstração preparado pela Andejo Dev · Dados 100% fictícios</footer>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ================= DADOS FICTÍCIOS =================
+   cadastro.completa=false -> paciente agendado só com nome (ficha pendente).
+   duracao (min) + frequenciaDias alimentam o agendamento e a próxima sessão. */
+var PACIENTES = {
+  ana:   {nome:'Ana Exemplo', tag:'fictícia', inicio:'out/2026', sessoes:8,
+          cadastro:{completa:true, telefone:'(22) 90000-0001', nascimento:'1994-03-12',
+                    queixa:'Ansiedade e sono irregular (texto fictício). Primeiras observações: rotina de trabalho intensa, busca organizar a semana.',
+                    duracao:50, frequenciaDias:7, frequenciaRotulo:'semanal'},
+          historico:[{data:'Sessão 8',tema:'rotina de sono',texto:'Evolução (texto fictício): relatou melhora na regularidade do sono após ajustar horários. Combinado manter o registro semanal.',prox:'hoje'},
+                     {data:'Sessão 7',tema:'organização da semana',texto:'Evolução (texto fictício): mapeamos a agenda e identificamos pontos de sobrecarga. Tarefa combinada: priorizar duas atividades.',prox:'sessão seguinte'}]},
+  bruno: {nome:'Bruno Modelo', tag:'fictício', inicio:'nov/2026', sessoes:5,
+          cadastro:{completa:true, telefone:'(22) 90000-0002', nascimento:'1989-08-25',
+                    queixa:'Comunicação no trabalho (texto fictício). Primeiras observações: dificuldade em conversas difíceis com a liderança.',
+                    duracao:50, frequenciaDias:14, frequenciaRotulo:'quinzenal'},
+          historico:[{data:'Sessão 5',tema:'comunicação no trabalho',texto:'Evolução (texto fictício): trouxe um exemplo prático da semana e ensaiamos uma conversa difícil.',prox:'hoje'}]},
+  clara: {nome:'Clara Demonstração', tag:'fictícia', inicio:'dez/2026', sessoes:2,
+          cadastro:{completa:false, telefone:'', nascimento:'', queixa:'', duracao:null, frequenciaDias:null, frequenciaRotulo:''},
+          historico:[{data:'Sessão 2',tema:'acolhimento e objetivos',texto:'Evolução (texto fictício): definimos os objetivos do acompanhamento. Ficha de cadastro ainda pendente.',prox:'hoje'}]}
+};
+var AGENDA_SEMANAL = {
+  1:[{paciente:'clara',hora:'15:00',modalidade:'presencial'},{paciente:'ana',hora:'16:00',modalidade:'online',plataforma:'Google Meet'}],
+  2:[{paciente:'bruno',hora:'19:00',modalidade:'online',plataforma:'Google Meet'},{paciente:'ana',hora:'20:00',modalidade:'presencial'}],
+  3:[{paciente:'ana',hora:'14:00',modalidade:'presencial'}],
+  4:[{paciente:'bruno',hora:'10:00',modalidade:'online',plataforma:'Zoom'}],
+  5:[{paciente:'clara',hora:'09:00',modalidade:'presencial'}]
+};
+/* Configuração de atendimento (demo): seg 15h-18h, ter 19h-22h etc. */
+var CONFIG = {
+  duracaoPadrao:50,
+  plataformaPadrao:'Google Meet',
+  dias:{
+    0:{ativo:false,inicio:'09:00',fim:'12:00'},
+    1:{ativo:true, inicio:'15:00',fim:'18:00'},
+    2:{ativo:true, inicio:'19:00',fim:'22:00'},
+    3:{ativo:true, inicio:'14:00',fim:'17:00'},
+    4:{ativo:true, inicio:'09:00',fim:'12:00'},
+    5:{ativo:true, inicio:'09:00',fim:'12:00'},
+    6:{ativo:false,inicio:'09:00',fim:'12:00'}
+  }
+};
+var NOMES_DIA = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+var AGENDAMENTOS = []; /* criados na demo: {paciente, dataISO:'AAAA-MM-DD', hora:'HH:MM'} */
+var registrados = {};
+var contadorNovo = 0;
+
+function isoDia(data){
+  return data.getFullYear()+'-'+String(data.getMonth()+1).padStart(2,'0')+'-'+String(data.getDate()).padStart(2,'0');
+}
+function atendimentosDoDia(data){
+  var lista = (AGENDA_SEMANAL[data.getDay()]||[]).slice();
+  var hoje = new Date(); hoje.setHours(0,0,0,0);
+  var d = new Date(data); d.setHours(0,0,0,0);
+  if(d.getTime()===hoje.getTime() && lista.length===0){
+    lista = [{paciente:'ana',hora:'09:00',modalidade:'presencial'},{paciente:'clara',hora:'10:00',modalidade:'online',plataforma:'Google Meet'}];
+  }
+  AGENDAMENTOS.forEach(function(a){
+    if(a.dataISO===isoDia(data)) lista.push({paciente:a.paciente,hora:a.hora});
+  });
+  return lista.sort(function(a,b){return a.hora<b.hora?-1:1});
+}
+function chave(data,paciente){return isoDia(data)+'-'+paciente}
+function fmtData(data){return data.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'})}
+function fmtCurta(data){return data.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'})}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+
+/* ================= LOGIN / PERFIS ================= */
+var perfilAtual = 'profissional';
+var NOMES_PERFIL = {profissional:'👩‍⚕️ Profissional', recepcao:'🗓️ Recepção', auditoria:'👁️ Auditoria'};
+function escolherPerfil(btn){
+  document.querySelectorAll('.perfil').forEach(function(b){b.classList.remove('ativo')});
+  btn.classList.add('ativo'); perfilAtual = btn.dataset.perfil;
+  document.getElementById('pin-erro').textContent='';
+}
+function entrar(){
+  if(document.getElementById('pin').value.trim() !== '1234'){
+    document.getElementById('pin-erro').textContent = 'PIN incorreto. Na demonstração, use 1234.'; return;
+  }
+  document.getElementById('pin').value='';
+  document.getElementById('pin-erro').textContent='';
+  document.getElementById('login').style.display='none';
+  document.getElementById('app').style.display='block';
+  document.getElementById('badge-perfil').textContent = NOMES_PERFIL[perfilAtual];
+  atualizarTudo();
+  mostrarTela('hoje', document.querySelector('.aba[data-tela="hoje"]'));
+  toast('Bem-vinda! Você entrou como ' + NOMES_PERFIL[perfilAtual] + ' (demonstração).');
+}
+function sair(){
+  document.getElementById('app').style.display='none';
+  document.getElementById('login').style.display='flex';
+  fecharPaineis(); window.scrollTo(0,0);
+}
+function podeVerClinico(){return perfilAtual !== 'recepcao'}
+function podeEditar(){return perfilAtual === 'profissional'}
+function podeAgendar(){return perfilAtual !== 'auditoria'}
+function atualizarTudo(){ montarHoje(); montarCalendario(); montarPacientes(); montarConfig(); }
+function fecharPaineis(){
+  document.getElementById('ficha').classList.remove('aberto');
+  document.getElementById('agendar').classList.remove('aberto');
+}
+function mostrarTela(nome, btn){
+  document.querySelectorAll('.tela').forEach(function(t){t.classList.remove('ativa')});
+  document.getElementById('tela-'+nome).classList.add('ativa');
+  document.querySelectorAll('.aba').forEach(function(a){a.classList.remove('ativa')});
+  if(btn) btn.classList.add('ativa');
+  fecharPaineis();
+}
+
+/* ================= HOJE / CARDS ================= */
+function montarHoje(){
+  var hoje = new Date();
+  document.getElementById('titulo-hoje').textContent = 'Atendimentos de hoje — ' + fmtData(hoje);
+  document.getElementById('lista-hoje').innerHTML =
+    atendimentosDoDia(hoje).map(function(a){return cardAtendimento(hoje,a)}).join('') ||
+    '<div class="card">Nenhum atendimento hoje.</div>';
+  montarGrade(hoje,'grade-hoje');
+}
+function cardAtendimento(data, a){
+  var p = PACIENTES[a.paciente], c = p.cadastro;
+  var feito = registrados[chave(data,a.paciente)];
+  var dur = c.completa ? c.duracao+' min' : 'duração ?';
+  return '<div class="card atendimento" onclick="abrirSessao(\''+a.paciente+'\',\''+a.hora+'\',\''+isoDia(data)+'\')">' +
+    '<div class="hora">'+a.hora+'<small>'+dur+'</small></div>' +
+    '<div class="info"><strong>'+esc(p.nome)+'</strong> <span class="tag">'+p.tag+'</span> ' +
+      (c.completa?'':'<span class="alerta-ficha">⚠️ ficha pendente</span>') +
+       '<div class="meta">'+(a.modalidade==='online'?'💻 Online'+(a.plataforma?' · '+a.plataforma:''):'🏢 Presencial')+' · Sessão '+(p.sessoes+1)+' · desde '+p.inicio +
+      (c.completa ? ' · '+c.frequenciaRotulo+' · '+c.duracao+' min' : ' · cadastro a completar') + '</div></div>' +
+    '<span class="status '+(feito?'registrado':'agendado')+'">'+(feito?'✓ registrado':'agendado')+'</span></div>';
+}
+
+/* ================= GRADE LIVRE x OCUPADO ================= */
+function minutos(hora){var p=hora.split(':');return parseInt(p[0],10)*60+parseInt(p[1],10)}
+function fmtMin(m){return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
+function montarGrade(data, elId){
+  var el=document.getElementById(elId); if(!el) return;
+  var cfg=CONFIG.dias[data.getDay()];
+  if(!cfg || !cfg.ativo){ el.innerHTML='<div class="card">Sem atendimento configurado neste dia ('+NOMES_DIA[data.getDay()]+'). Ajuste em ⚙️ Config.</div>'; return; }
+  var passo = CONFIG.duracaoPadrao<=60 ? 60 : CONFIG.duracaoPadrao;
+  var lista=atendimentosDoDia(data), html='';
+  for(var m=minutos(cfg.inicio); m+CONFIG.duracaoPadrao<=minutos(cfg.fim)+1 && m<minutos(cfg.fim); m+=passo){
+    var hora=fmtMin(m);
+    var ocupado=null;
+    lista.forEach(function(a){ if(minutos(a.hora)>=m && minutos(a.hora)<m+passo) ocupado=a; });
+    if(ocupado){
+      var p=PACIENTES[ocupado.paciente];
+      html+='<button class="slot ocupado" onclick="abrirSessao(\''+ocupado.paciente+'\',\''+ocupado.hora+'\',\''+isoDia(data)+'\')">'+hora+'<small>🔴 ocupado · '+esc(p.nome.split(' ')[0])+' '+(ocupado.modalidade==='online'?'💻':'🏢')+'</small></button>';
+    } else if(podeAgendar()){
+      html+='<button class="slot" onclick="abrirAgendar(\''+isoDia(data)+'\',\''+hora+'\')">'+hora+'<small>🟢 livre · tocar p/ agendar</small></button>';
+    } else {
+      html+='<button class="slot" disabled>'+hora+'<small>🟢 livre</small></button>';
+    }
+  }
+  el.innerHTML=html || '<div class="card">Faixa de horário menor que a duração da sessão.</div>';
+}
+/* ================= CONFIGURAÇÕES ================= */
+function montarConfig(){
+  var el=document.getElementById('config-corpo'); if(!el) return;
+  var editavel = perfilAtual==='profissional';
+  var html='';
+  if(!editavel) html+='<div class="bloqueado">🔒 Somente o perfil Profissional altera as configurações. Você está vendo como '+NOMES_PERFIL[perfilAtual]+'.</div>';
+  [1,2,3,4,5,6,0].forEach(function(d){
+    var c=CONFIG.dias[d];
+    html+='<div class="dia-config"><strong>'+NOMES_DIA[d]+'</strong>'+
+      '<label style="font-size:.88rem"><input type="checkbox" id="cfg-ativo-'+d+'" '+(c.ativo?'checked':'')+' '+(editavel?'':'disabled')+'> atende</label>'+
+      '<input type="time" id="cfg-inicio-'+d+'" value="'+c.inicio+'" '+(editavel?'':'disabled')+' aria-label="Início '+NOMES_DIA[d]+'">'+
+      '<input type="time" id="cfg-fim-'+d+'" value="'+c.fim+'" '+(editavel?'':'disabled')+' aria-label="Fim '+NOMES_DIA[d]+'"></div>';
+  });
+  html+='<div class="duas" style="margin-top:1rem">'+
+    '<div class="campo"><label>Duração padrão da sessão</label><select id="cfg-duracao" '+(editavel?'':'disabled')+'>'+
+      [30,40,50,60,90].map(function(m){return '<option value="'+m+'"'+(CONFIG.duracaoPadrao===m?' selected':'')+'>'+m+' minutos</option>'}).join('')+
+    '</select><div class="ajuda">Grade de horários e novos pacientes.</div></div>'+
+    '<div class="campo"><label>Plataforma online padrão</label><select id="cfg-plataforma" '+(editavel?'':'disabled')+'>'+
+      ['Google Meet','Zoom','WhatsApp vídeo'].map(function(pl){return '<option'+(CONFIG.plataformaPadrao===pl?' selected':'')+'>'+pl+'</option>'}).join('')+
+    '</select><div class="ajuda">Na versão real, o link é criado na sua conta (ex.: Meet pela sua agenda Google).</div></div></div>';
+  if(editavel) html+='<button class="salvar" onclick="salvarConfig()">Salvar configurações</button>';
+  el.innerHTML=html;
+}
+function salvarConfig(){
+  if(perfilAtual!=='profissional') return;
+  for(var d=0;d<7;d++){
+    CONFIG.dias[d]={ativo:document.getElementById('cfg-ativo-'+d).checked,
+      inicio:document.getElementById('cfg-inicio-'+d).value||'09:00',
+      fim:document.getElementById('cfg-fim-'+d).value||'12:00'};
+  }
+  CONFIG.duracaoPadrao=parseInt(document.getElementById('cfg-duracao').value,10);
+  CONFIG.plataformaPadrao=document.getElementById('cfg-plataforma').value;
+  atualizarTudo();
+  toast('✓ Configurações salvas — grade de horários atualizada (demonstração).');
+}
+function linkDemo(plataforma){
+  var cod=Math.random().toString(36).slice(2,6)+'-'+Math.random().toString(36).slice(2,6);
+  if(plataforma==='Zoom') return 'https://zoom.us/j/DEMO-'+cod;
+  if(plataforma==='WhatsApp vídeo') return 'https://wa.me/DEMO-'+cod+' (chamada de vídeo)';
+  return 'https://meet.google.com/DEMO-'+cod;
+}
+function atendimentoDe(id,hora,dataISO){
+  var achado=null;
+  var data=dataISO?new Date(dataISO+'T12:00:00'):new Date();
+  atendimentosDoDia(data).forEach(function(a){ if(a.paciente===id && (!hora||a.hora===hora)) achado=a; });
+  return achado;
+}
+function copiarConvite(id,hora,dataISO){
+  var p=PACIENTES[id], a=atendimentoDe(id,hora,dataISO)||{};
+  var data=dataISO?new Date(dataISO+'T12:00:00'):new Date();
+  var texto='Olá, '+p.nome.split(' ')[0]+'! Sua sessão online está marcada para '+fmtData(data)+' às '+(hora||'')+
+    ' ('+(a.plataforma||CONFIG.plataformaPadrao)+'). Link da reunião: '+(a.link||linkDemo(a.plataforma||CONFIG.plataformaPadrao))+
+    ' — link fictício de demonstração.';
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(texto).then(function(){toast('📋 Convite copiado — cole no WhatsApp do paciente (demonstração).')},
+      function(){toast(texto)});
+  } else toast(texto);
+}
+
+/* ================= CALENDÁRIO ================= */
+var calRef = new Date(); calRef.setDate(1);
+var diaSelecionado = new Date();
+function mudarMes(delta){ calRef.setMonth(calRef.getMonth()+delta); montarCalendario(); }
+function montarCalendario(){
+  var ano = calRef.getFullYear(), mes = calRef.getMonth();
+  document.getElementById('cal-titulo').textContent =
+    calRef.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+  var primeiro = new Date(ano,mes,1);
+  var inicioGrade = new Date(ano,mes,1 - primeiro.getDay());
+  var hoje = new Date(); hoje.setHours(0,0,0,0);
+  var html = ['dom','seg','ter','qua','qui','sex','sáb']
+    .map(function(d){return '<div class="cal-cab">'+d+'</div>'}).join('');
+  for(var i=0;i<42;i++){
+    var d = new Date(inicioGrade); d.setDate(inicioGrade.getDate()+i);
+    var lista = atendimentosDoDia(d);
+    var classes = 'cal-dia' + (d.getMonth()!==mes?' fora':'') +
+      (d.getTime()===hoje.getTime()?' hoje':'') +
+      (d.toDateString()===diaSelecionado.toDateString()?' selecionado':'');
+    var pontos = lista.slice(0,3).map(function(a){
+      return '<span class="ponto'+(PACIENTES[a.paciente].cadastro.completa?'':' pendente')+'"></span>';
+    }).join('');
+    html += '<button class="'+classes+'" onclick="selecionarDia('+d.getFullYear()+','+d.getMonth()+','+d.getDate()+')">' +
+      d.getDate() + (lista.length?'<span class="pontos">'+pontos+'</span><span class="qtd">'+lista.length+' atend.</span>':'') + '</button>';
+  }
+  document.getElementById('cal-grade').innerHTML = html;
+  mostrarDiaSelecionado();
+}
+function selecionarDia(ano,mes,dia){ diaSelecionado = new Date(ano,mes,dia); montarCalendario(); }
+function mostrarDiaSelecionado(){
+  document.getElementById('cal-dia-titulo').textContent = 'Atendimentos — ' + fmtData(diaSelecionado);
+  var lista = atendimentosDoDia(diaSelecionado);
+  document.getElementById('cal-dia-lista').innerHTML = lista.length
+    ? lista.map(function(a){return cardAtendimento(diaSelecionado,a)}).join('')
+    : '<div class="card">Nenhum atendimento neste dia.</div>';
+  montarGrade(diaSelecionado,'grade-dia');
+}
+
+/* ================= PACIENTES ================= */
+function montarPacientes(){
+  document.getElementById('lista-pacientes').innerHTML = Object.keys(PACIENTES).map(function(id){
+    var p = PACIENTES[id], c = p.cadastro;
+    return '<div class="card paciente" data-nome="'+esc(p.nome.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''))+'" onclick="abrirSessao(\''+id+'\',null,null)">' +
+      '<div class="topo"><strong>'+esc(p.nome)+'</strong><span>' +
+      (c.completa?'':'<span class="alerta-ficha">⚠️ ficha pendente</span> ') +
+      '<span class="tag">'+p.tag+'</span></span></div>' +
+      '<div class="meta">Início: '+p.inicio+' · '+p.sessoes+' sessões registradas' +
+      (c.completa ? ' · '+c.frequenciaRotulo+' · '+c.duracao+' min' : ' · cadastro a completar') + '</div></div>';
+  }).join('');
+}
+function filtrar(){
+  var q = document.getElementById('busca').value.trim().toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  var achou = false;
+  document.querySelectorAll('#lista-pacientes .paciente').forEach(function(p){
+    var mostra = p.dataset.nome.indexOf(q) > -1;
+    p.style.display = mostra ? '' : 'none';
+    if(mostra) achou = true;
+  });
+  document.getElementById('vazio').style.display = achou ? 'none' : 'block';
+}
+document.addEventListener('input', function(e){ if(e.target.id==='busca') filtrar(); });
+
+/* ================= CAMPOS DA FICHA DE CADASTRO ================= */
+function camposCadastro(prefixo, c){
+  c = c || {telefone:'',nascimento:'',queixa:'',duracao:50,frequenciaDias:7};
+  var clinico = podeVerClinico()
+    ? '<div class="campo"><label>Primeiras observações / queixa inicial</label>' +
+      '<textarea id="'+prefixo+'-queixa" rows="3" placeholder="Contexto, queixa inicial, primeiras observações…">'+esc(c.queixa)+'</textarea></div>'
+    : '<div class="bloqueado">🔒 Queixa inicial e observações clínicas são restritas à profissional (perfil Recepção não vê).</div>';
+  return '<div class="duas">' +
+      '<div class="campo"><label>Telefone / WhatsApp</label><input type="tel" id="'+prefixo+'-telefone" value="'+esc(c.telefone)+'" placeholder="(22) 90000-0000"></div>' +
+      '<div class="campo"><label>Data de nascimento</label><input type="date" id="'+prefixo+'-nascimento" value="'+esc(c.nascimento)+'"></div>' +
+    '</div>' + clinico +
+    '<div class="duas">' +
+      '<div class="campo"><label>Duração da sessão</label><select id="'+prefixo+'-duracao">' +
+        [30,40,50,60,90].map(function(m){return '<option value="'+m+'"'+(c.duracao===m?' selected':'')+'>'+m+' minutos</option>'}).join('') +
+      '</select><div class="ajuda">Aparece na agenda e no registro.</div></div>' +
+      '<div class="campo"><label>Frequência</label><select id="'+prefixo+'-frequencia">' +
+        [[7,'semanal'],[14,'quinzenal'],[21,'a cada 3 semanas'],[28,'mensal']].map(function(f){
+          return '<option value="'+f[0]+'"'+(c.frequenciaDias===f[0]?' selected':'')+'>'+f[1]+'</option>'}).join('') +
+      '</select><div class="ajuda">Calcula a próxima sessão automaticamente.</div></div>' +
+    '</div>';
+}
+function lerCadastro(prefixo, anterior){
+  var freqSel = document.getElementById(prefixo+'-frequencia');
+  var queixaEl = document.getElementById(prefixo+'-queixa');
+  return {
+    completa:true,
+    telefone: document.getElementById(prefixo+'-telefone').value.trim(),
+    nascimento: document.getElementById(prefixo+'-nascimento').value,
+    queixa: queixaEl ? queixaEl.value.trim() : (anterior ? anterior.queixa : ''),
+    duracao: parseInt(document.getElementById(prefixo+'-duracao').value,10),
+    frequenciaDias: parseInt(freqSel.value,10),
+    frequenciaRotulo: freqSel.options[freqSel.selectedIndex].text
+  };
+}
+
+/* ================= AGENDAR ================= */
+var agendarComFicha = true;
+function abrirAgendar(dataPre,horaPre){
+  if(!podeAgendar()){ toast('Perfil Auditoria é somente leitura: não agenda.'); return; }
+  agendarComFicha = true;
+  var hoje = new Date();
+  var html = '<button class="voltar" onclick="fecharPaineis()">← voltar</button>' +
+    '<h3>➕ Agendar paciente</h3>' +
+    '<p class="sub">Dá para preencher a ficha completa agora — ou agendar só com o nome e completar depois (fica o alerta ⚠️ ficha pendente).</p>' +
+    '<div class="campo"><label>Nome do paciente</label><input type="text" id="ag-nome" placeholder="Nome completo"></div>' +
+    '<div class="duas">' +
+      '<div class="campo"><label>Data da sessão</label><input type="date" id="ag-data" value="'+(dataPre||isoDia(hoje))+'"></div>' +
+      '<div class="campo"><label>Horário</label><input type="time" id="ag-hora" value="'+(horaPre||'14:00')+'"></div>' +
+    '</div>' +
+    '<div class="duas">' +
+      '<div class="campo"><label>Modalidade</label><select id="ag-modalidade" onchange="alternarModalidade()">' +
+        '<option value="presencial">🏢 Presencial</option><option value="online">💻 Online</option></select></div>' +
+      '<div class="campo" id="ag-plataforma-campo" style="display:none"><label>Plataforma</label><select id="ag-plataforma">' +
+        ['Google Meet','Zoom','WhatsApp vídeo'].map(function(pl){return '<option'+(CONFIG.plataformaPadrao===pl?' selected':'')+'>'+pl+'</option>'}).join('') +
+      '</select><div class="ajuda">Link fictício (DEMO) gerado ao confirmar. Na versão real, criado na sua conta.</div></div>' +
+    '</div>' +
+    '<div class="opcoes">' +
+      '<button class="opcao ativa" id="op-com" onclick="definirModoAgendar(true)">📋 Preencher a ficha agora<small>cadastro completo + duração e frequência</small></button>' +
+      '<button class="opcao" id="op-sem" onclick="definirModoAgendar(false)">⚡ Só agendar (nome)<small>completa a ficha depois, com alerta</small></button>' +
+    '</div>' +
+    '<div id="ag-ficha">' + camposCadastro('ag', null) + '</div>' +
+    '<button class="salvar" onclick="confirmarAgendamento()">Confirmar agendamento</button>';
+  var painel = document.getElementById('agendar');
+  document.getElementById('ficha').classList.remove('aberto');
+  painel.innerHTML = html;
+  painel.classList.add('aberto');
+  painel.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function alternarModalidade(){
+  document.getElementById('ag-plataforma-campo').style.display =
+    document.getElementById('ag-modalidade').value==='online' ? '' : 'none';
+}
+function definirModoAgendar(comFicha){
+  agendarComFicha = comFicha;
+  document.getElementById('op-com').classList.toggle('ativa', comFicha);
+  document.getElementById('op-sem').classList.toggle('ativa', !comFicha);
+  document.getElementById('ag-ficha').style.display = comFicha ? '' : 'none';
+}
+function confirmarAgendamento(){
+  var nome = document.getElementById('ag-nome').value.trim();
+  var dataISO = document.getElementById('ag-data').value;
+  var hora = document.getElementById('ag-hora').value;
+  if(!nome){ toast('Informe o nome do paciente.'); return; }
+  if(!dataISO || !hora){ toast('Informe data e horário da sessão.'); return; }
+  contadorNovo += 1;
+  var id = 'novo' + contadorNovo;
+  PACIENTES[id] = {
+    nome: nome, tag:'fictício(a)', inicio:'hoje', sessoes:0,
+    cadastro: agendarComFicha ? lerCadastro('ag', null)
+      : {completa:false, telefone:'', nascimento:'', queixa:'', duracao:null, frequenciaDias:null, frequenciaRotulo:''},
+    historico: []
+  };
+  var modalidade=document.getElementById('ag-modalidade').value;
+  var plataforma=modalidade==='online'?document.getElementById('ag-plataforma').value:null;
+  AGENDAMENTOS.push({paciente:id, dataISO:dataISO, hora:hora, modalidade:modalidade,
+    plataforma:plataforma, link:modalidade==='online'?linkDemo(plataforma):null});
+  atualizarTudo();
+  fecharPaineis();
+  var d = new Date(dataISO+'T12:00:00');
+  toast((agendarComFicha
+    ? '✓ '+nome+' agendado(a) para '+fmtCurta(d)+' às '+hora+', ficha completa'
+    : '⚠️ '+nome+' agendado(a) para '+fmtCurta(d)+' às '+hora+' só com o nome — ficha pendente') +
+    (modalidade==='online' ? ' · 💻 online ('+plataforma+'), link DEMO na ficha para enviar ao paciente' : ' · 🏢 presencial') +
+    ' (demonstração).');
+}
+
+/* ================= FICHA + SESSÃO ================= */
+var sessaoAberta = null;
+function proximaSessaoSugerida(p, dataBaseISO, hora){
+  var base = dataBaseISO ? new Date(dataBaseISO+'T12:00:00') : new Date();
+  var dias = p.cadastro.completa ? p.cadastro.frequenciaDias : 7;
+  var prox = new Date(base); prox.setDate(prox.getDate()+dias);
+  return {data:prox, hora:hora||'14:00', dias:dias};
+}
+function abrirSessao(id, hora, dataISO){
+  sessaoAberta = {paciente:id, hora:hora, dataISO:dataISO};
+  var p = PACIENTES[id], c = p.cadastro;
+  var hoje = new Date();
+  var html = '<button class="voltar" onclick="fecharPaineis()">← voltar</button>' +
+    '<h3>'+esc(p.nome)+' <span class="tag">paciente '+p.tag+'</span> ' +
+      (c.completa?'':'<span class="alerta-ficha">⚠️ ficha pendente</span>') + '</h3>' +
+    '<p class="sub">'+(hora ? 'Atendimento às '+hora+' · ' : '')+'Sessão '+(p.sessoes+1)+' · acompanhamento desde '+p.inicio+'</p>';
+  var atend = atendimentoDe(id,hora,dataISO);
+  if(atend && atend.modalidade==='online'){
+    if(!atend.link) atend.link = linkDemo(atend.plataforma||CONFIG.plataformaPadrao);
+    html += '<div class="bloco"><h4>💻 Sessão online · '+esc(atend.plataforma||CONFIG.plataformaPadrao)+'</h4>' +
+      '<div class="link-demo">🔗 '+esc(atend.link)+'<br><small>Link fictício de demonstração. Na versão real, criado na sua conta (ex.: Google Meet pela sua agenda).</small></div>' +
+      (podeAgendar() ? '<button class="salvar secundario" onclick="copiarConvite(\''+id+'\',\''+(hora||'')+'\',\''+(dataISO||'')+'\')">📋 Copiar convite p/ enviar ao paciente</button>' : '') +
+      '</div>';
+  } else if(atend){
+    html += '<p class="meta" style="margin-bottom:.8rem">🏢 Sessão presencial</p>';
+  }
+
+  /* --- bloco cadastro --- */
+  if(c.completa){
+    html += '<div class="bloco"><h4>📋 Ficha de cadastro</h4>' +
+      '<div class="dado"><span>Telefone</span><strong>'+esc(c.telefone||'—')+'</strong></div>' +
+      (podeVerClinico() && c.queixa
+        ? '<div class="dado"><span>Primeiras observações</span><strong style="text-align:right;max-width:65%">'+esc(c.queixa)+'</strong></div>' : '') +
+      '<div class="dado"><span>Duração da sessão</span><strong>'+c.duracao+' minutos</strong></div>' +
+      '<div class="dado"><span>Frequência</span><strong>'+c.frequenciaRotulo+'</strong></div></div>';
+  } else {
+    html += '<div class="bloco pendente"><h4>⚠️ Ficha de cadastro pendente</h4>' +
+      '<p style="font-size:.94rem;margin-bottom:.8rem">Este paciente foi agendado só com o nome. Você já pode atender e registrar a sessão abaixo — o alerta continua até a ficha ser completada.</p>' +
+      (podeAgendar()
+        ? camposCadastro('cad', null) +
+          '<button class="salvar" onclick="completarFicha()">Completar ficha agora</button>'
+        : '<p class="meta">Perfil Auditoria: somente leitura.</p>') +
+      '</div>';
+  }
+
+  /* --- bloco sessão --- */
+  if(!podeVerClinico()){
+    html += '<div class="bloqueado">🔒 <strong>Perfil Recepção:</strong> você agenda e vê nome/dia/horário, mas queixa inicial e evolução clínica são restritas à profissional.</div>';
+  } else {
+    if(perfilAtual==='auditoria'){
+      html += '<div class="bloqueado">👁️ <strong>Perfil Auditoria:</strong> leitura liberada, edição bloqueada.</div>';
+    }
+    var sug = proximaSessaoSugerida(p, dataISO, hora);
+    var proxValor = isoDia(sug.data)+'T'+sug.hora;
+    var proxAjuda = c.completa
+      ? 'Pré-preenchida pela ficha: '+c.frequenciaRotulo+' (+'+sug.dias+' dias), mesmo horário, sessão de '+c.duracao+' min. Pode editar.'
+      : 'Sem ficha completa, sugerimos +7 dias no mesmo horário. Complete a ficha para o cálculo automático. Pode editar.';
+    html += '<h2>Registrar a sessão</h2>' +
+      (c.completa ? '' : '<p class="meta" style="margin-bottom:.8rem">Registro liberado mesmo sem ficha completa — só com o nome já dá para anotar as observações da sessão.</p>') +
+      '<div class="duas">' +
+        '<div class="campo"><label>Data</label><input type="date" id="f-data" value="'+(dataISO||isoDia(hoje))+'" '+(podeEditar()?'':'disabled')+'></div>' +
+        '<div class="campo"><label>Tema da sessão</label><input type="text" id="f-tema" placeholder="Ex.: ansiedade no trabalho" '+(podeEditar()?'':'disabled')+'></div>' +
+      '</div>' +
+      '<div class="campo"><label>Evolução / observações da sessão</label>' +
+        '<textarea id="f-evolucao" rows="5" placeholder="Escreva aqui durante ou logo após o atendimento…" '+(podeEditar()?'':'disabled')+'></textarea></div>' +
+      '<div class="campo"><label>Combinados</label>' +
+        '<textarea id="f-obs" rows="2" placeholder="Tarefa combinada, pontos de atenção…" '+(podeEditar()?'':'disabled')+'></textarea></div>' +
+      '<div class="campo"><label>Próxima sessão (já calculada)</label>' +
+        '<input type="datetime-local" id="f-prox" value="'+proxValor+'" '+(podeEditar()?'':'disabled')+'>' +
+        '<div class="ajuda">'+proxAjuda+'</div></div>' +
+      '<div id="rascunho"></div>' +
+      '<button class="salvar" onclick="salvarSessao()" '+(podeEditar()?'':'disabled')+'>' +
+        (podeEditar() ? 'Salvar registro e agendar a próxima' : 'Somente leitura (auditoria)') + '</button>' +
+      '<h2>Histórico</h2><div id="historico">' +
+      (p.historico.length ? p.historico.map(function(s){
+        return '<div class="sessao-hist"><div class="data">'+esc(s.data)+'</div>' +
+          '<div class="tema">Tema: '+esc(s.tema)+'</div><p>'+esc(s.texto)+'</p>' +
+          '<div class="prox">Próxima sessão: '+esc(s.prox)+'</div></div>';
+      }).join('') : '<p class="meta">Nenhuma sessão registrada ainda.</p>') + '</div>';
+  }
+  var ficha = document.getElementById('ficha');
+  document.getElementById('agendar').classList.remove('aberto');
+  ficha.innerHTML = html;
+  ficha.classList.add('aberto');
+  ficha.scrollIntoView({behavior:'smooth',block:'start'});
+  ['f-tema','f-evolucao','f-obs','f-prox'].forEach(function(fid){
+    var el = document.getElementById(fid);
+    if(el) el.addEventListener('input', function(){
+      var agora = new Date();
+      document.getElementById('rascunho').textContent =
+        '✏️ Rascunho guardado nesta tela às ' + agora.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}) +
+        ' (demonstração: nada sai do aparelho).';
+    });
+  });
+}
+function completarFicha(){
+  if(!sessaoAberta || !podeAgendar()) return;
+  var p = PACIENTES[sessaoAberta.paciente];
+  p.cadastro = lerCadastro('cad', p.cadastro);
+  atualizarTudo();
+  abrirSessao(sessaoAberta.paciente, sessaoAberta.hora, sessaoAberta.dataISO);
+  toast('✓ Ficha de '+p.nome+' completada — alerta removido (demonstração).');
+}
+function salvarSessao(){
+  if(!podeEditar() || !sessaoAberta) return;
+  var p = PACIENTES[sessaoAberta.paciente];
+  var tema = document.getElementById('f-tema').value.trim() || '(sem tema informado)';
+  var evolucao = document.getElementById('f-evolucao').value.trim();
+  var obs = document.getElementById('f-obs').value.trim();
+  var proxValor = document.getElementById('f-prox').value;
+  if(!evolucao){ toast('Escreva a evolução/observações da sessão antes de salvar.'); return; }
+  var proxTexto = 'a combinar';
+  if(proxValor){
+    var proxData = new Date(proxValor);
+    proxTexto = fmtCurta(proxData)+' às '+proxValor.slice(11,16) +
+      (p.cadastro.completa ? ' ('+p.cadastro.duracao+' min)' : '');
+    AGENDAMENTOS.push({paciente:sessaoAberta.paciente, dataISO:proxValor.slice(0,10), hora:proxValor.slice(11,16)});
+  }
+  p.sessoes += 1;
+  p.historico.unshift({data:'Sessão '+p.sessoes+' · hoje', tema:tema,
+    texto:'Evolução (demonstração): '+evolucao+(obs?' Combinados: '+obs:''),
+    prox:proxTexto});
+  registrados[chave(new Date(), sessaoAberta.paciente)] = true;
+  atualizarTudo();
+  abrirSessao(sessaoAberta.paciente, sessaoAberta.hora, sessaoAberta.dataISO);
+  toast('✓ Sessão de '+p.nome+' registrada e próxima agendada: '+proxTexto+' (demonstração).' +
+    (p.cadastro.completa ? '' : ' ⚠️ Ficha continua pendente.'));
+}
+
+/* ================= UTIL ================= */
+var toastTimer = null;
+function toast(msg){
+  var t = document.getElementById('toast');
+  t.textContent = msg; t.style.display = 'block';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.style.display='none'; }, 4600);
+}
+</script>
+</body>
+</html>
