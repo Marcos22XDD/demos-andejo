@@ -12,8 +12,8 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--framboesa:#d63d6e;--framboesa-esc:#b02a57;--tangerina:#f28c4b;--sol:#ffc53d;--menta:#2a9d8f;--ceu:#3d7ea6;--ameixa:#33272b;--creme:#fff8f1;--papel:#fffdf9;--suave:#7a6a70;--linha:#f6e3d8;--wa:#1faa55;--wa-esc:#178a44;--sombra:0 10px 30px rgba(51,39,43,.12);--raio:22px}
-html{scroll-behavior:smooth}
-body{font-family:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--ameixa);background:var(--creme);line-height:1.55;-webkit-font-smoothing:antialiased}
+html{scroll-behavior:smooth;overflow-x:clip}
+body{overflow-x:clip;max-width:100%;font-family:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--ameixa);background:var(--creme);line-height:1.55;-webkit-font-smoothing:antialiased}
 a{color:var(--framboesa-esc);text-decoration:none}
 a:hover,a:focus-visible{color:var(--framboesa);text-decoration:underline}
 a:visited{color:var(--framboesa-esc)}
@@ -127,7 +127,7 @@ h2{font-size:clamp(1.8rem,4.6vw,2.6rem);font-weight:800;margin-bottom:.6rem}
 .kit ul{list-style:none;display:grid;gap:.45rem;font-weight:700;color:#5c4d53;flex:1}
 .kit li{display:flex;gap:.55rem}.kit li::before{content:'•';color:var(--tangerina);font-weight:900}
 .bastidores{display:grid;grid-template-columns:.95fr 1.05fr;gap:2.2rem;align-items:center}
-.bastidores figure{border-radius:28px;overflow:hidden;box-shadow:var(--sombra);border:6px solid #fff;transform:rotate(-1.5deg)}
+.bastidores figure{margin:0 .6rem;border-radius:28px;overflow:hidden;box-shadow:var(--sombra);border:6px solid #fff;transform:rotate(-1.5deg)}
 .bastidores img{width:100%;height:100%;object-fit:cover;aspect-ratio:4/3.6}
 .provas{display:grid;gap:.9rem;margin-top:1.4rem}
 .prova{display:flex;gap:.9rem;background:#fff;border-radius:18px;padding:1.05rem 1.2rem;box-shadow:0 4px 14px rgba(51,39,43,.07);font-weight:700}
@@ -188,16 +188,32 @@ section[id]{scroll-margin-top:78px}
 .carrossel img{width:100%;aspect-ratio:4/3;object-fit:cover}
 .carrossel figcaption{position:absolute;left:.8rem;bottom:.8rem;background:rgba(51,39,43,.72);color:#fff;font-weight:800;font-size:.85rem;padding:.3rem .75rem;border-radius:999px}
 .pontos{display:flex;justify-content:center;align-items:center;gap:.15rem;padding-bottom:.6rem}
-.pontos button{width:30px;height:44px;border:0;background:transparent;cursor:pointer;display:grid;place-items:center;padding:0}
+.pontos{flex:1;min-width:0;max-width:100%}.pontos button{width:22px;flex:0 1 22px;height:44px;border:0;background:transparent;cursor:pointer;display:grid;place-items:center;padding:0}
 .pontos button i{width:8px;height:8px;border-radius:50%;background:#f0c9d6;transition:all .3s;display:block}
 .pontos button.on i{width:24px;border-radius:99px;background:linear-gradient(90deg,var(--framboesa),var(--tangerina))}
 .pontos button:focus-visible{outline:3px solid var(--sol);outline-offset:1px;border-radius:99px}
-.carrossel-nav{display:flex;align-items:center;justify-content:center;gap:.6rem}
+.carrossel-nav{display:flex;align-items:center;justify-content:center;gap:.3rem;max-width:100%}
 .seta-carrossel{width:44px;height:44px;border-radius:50%;border:2px solid var(--linha);background:#fff;color:var(--framboesa-esc);font-size:1.3rem;font-weight:900;cursor:pointer;box-shadow:0 4px 14px rgba(51,39,43,.08);flex:none}
 .seta-carrossel:focus-visible{outline:3px solid var(--sol);outline-offset:2px}
 @media(min-width:760px){.carrossel figure{flex-basis:44%}}
+
+body[data-porta="kit"]{--acento:var(--menta);--acento-esc:#1f7a6e}
+body[data-porta="decoracao"]{--acento:var(--framboesa);--acento-esc:var(--framboesa-esc)}
+#portas,#catalogo,#kits{border-radius:32px;transition:background-color .35s ease}
+body[data-porta="decoracao"] #portas,body[data-porta="decoracao"] #catalogo{background:linear-gradient(180deg,#fff0f5,#fff8f1)}
+body[data-porta="kit"] #portas,body[data-porta="kit"] #catalogo,body[data-porta="kit"] #kits{background:linear-gradient(180deg,#e6f4f1,#fff8f1)}
+.seletor-portas button.ativo{transition:background .3s}
+body[data-porta="kit"] .seletor-portas button.ativo{background:linear-gradient(135deg,var(--menta),#35b5a3);box-shadow:0 8px 20px rgba(42,157,143,.35)}
+.selo-formato{border-color:var(--acento);color:var(--acento-esc);font-size:1rem;padding:.6rem 1.1rem}
+.selo-formato i{background:var(--acento)}
+.tema .preco{transition:opacity .3s}
+.trocando{animation:trocaFade .32s ease}
+@keyframes trocaFade{0%{opacity:.25;transform:translateY(6px)}100%{opacity:1;transform:none}}
+.selo-formato.pulso{animation:pulso .45s ease}
+@keyframes pulso{0%{transform:scale(1)}40%{transform:scale(1.07)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.trocando,.selo-formato.pulso{animation:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.carrossel{scroll-behavior:auto}}
-</style></head><body>
+</style></head><body data-porta="decoracao">
 <div class="demo">Demonstração da nova estrutura — ainda não é a página oficial. Fotos reais de trabalhos da Mafau; temas e valores marcados como exemplo. <b>Demonstração válida até 3 de janeiro de 2027.</b></div>
 <div class="marca" aria-hidden="true"></div>
 <header class="topo"><div class="topo-in">
@@ -474,7 +490,10 @@ document.getElementById('folha-formato').addEventListener('change',atualizarWa);
 document.getElementById('folha-data').addEventListener('change',atualizarWa);
 document.querySelectorAll('[data-wa]').forEach(a=>{a.href=waLink(a.dataset.msg);a.target='_blank';a.rel='noopener'});
 function trocarPorta(qual){
- portaAtiva=qual;
+ if(qual===portaAtiva&&document.body.dataset.porta===qual)return;
+ portaAtiva=qual;document.body.dataset.porta=qual;
+ ['portas','catalogo'].forEach(id=>{const el=document.getElementById(id);el.classList.remove('trocando');void el.offsetWidth;el.classList.add('trocando')});
+ const selo=document.getElementById('selo-formato');selo.classList.remove('pulso');void selo.offsetWidth;selo.classList.add('pulso');
  document.getElementById('porta-decoracao').hidden=qual!=='decoracao';
  document.getElementById('porta-kit').hidden=qual!=='kit';
  document.getElementById('kits').hidden=qual!=='kit';
@@ -486,10 +505,10 @@ function trocarPorta(qual){
  render();
 }
 document.querySelectorAll('.seletor-portas button').forEach(b=>b.addEventListener('click',()=>trocarPorta(b.dataset.porta)));
-document.querySelectorAll('[data-trocar]').forEach(b=>b.addEventListener('click',()=>{trocarPorta(b.dataset.trocar);document.getElementById('portas').scrollIntoView({behavior:'smooth',block:'start'})}));
+document.querySelectorAll('[data-trocar]').forEach(b=>b.addEventListener('click',()=>trocarPorta(b.dataset.trocar)));
 
 document.querySelectorAll('[data-ir-kit]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();trocarPorta('kit');document.getElementById('kits').scrollIntoView({behavior:'smooth',block:'start'})}));
-document.getElementById('selo-formato').addEventListener('click',()=>{trocarPorta(portaAtiva==='kit'?'decoracao':'kit');document.getElementById('portas').scrollIntoView({behavior:'smooth',block:'start'})});
+document.getElementById('selo-formato').addEventListener('click',()=>trocarPorta(portaAtiva==='kit'?'decoracao':'kit'));
 document.querySelectorAll('[data-ir-catalogo]').forEach(el=>{const ir=()=>{trocarPorta(el.dataset.irCatalogo);document.getElementById('catalogo').scrollIntoView({behavior:'smooth',block:'start'})};el.addEventListener('click',ir);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();ir()}})});
 // Carrossel de festas reais: reaproveita as fotos já embutidas dos temas; toque abre o tema, arrasto desliza
 const carrossel=document.getElementById('carrossel'),pontos=document.getElementById('carrossel-pontos'),contador=document.getElementById('carrossel-contador');
